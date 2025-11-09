@@ -22,11 +22,12 @@
     "start:dev": "cross-env NODE_ENV=dev CLUSTER_MODE=false nodemon src/app.js",
     "start:prod": "cross-env NODE_ENV=prod CLUSTER_MODE=false npm run build-app && node dist/app.js",
     "test": "jest --coverage",
-    "lint": "eslint . --ext .js"
+    "lint": "eslint src --ext .js --fix"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
     "esbuild": "^0.26.0",
+    "eslint": "^9.39.1",
     "nodemon": "^3.1.10"
   },
   "dependencies": {
