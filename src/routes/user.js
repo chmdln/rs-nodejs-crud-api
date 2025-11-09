@@ -58,6 +58,30 @@ export async function handleUserRequest(req, res) {
             }
         });
     }
+    // Update a user data 
+    else if (idMatch && method === 'PUT') {
+        let body = '';
+        req.on('data', chunk => (body += chunk));
+        req.on('end', async () => {
+            try {
+                const data = JSON.parse(body);
+                
+                if (!isValidUserData(data)) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ message: 'Invalid user data' }));
+                    return;
+                }
+
+                const updatedUser = await db.updateUser(userId, data);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(updatedUser));
+
+            } catch (err) {
+                res.writeHead(err.statusCode || 500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ message: err.message || 'Internal Server Error' }));
+            }
+        });
+    }
     else {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Not Found', message: 'The requested URL does not exist' }));
