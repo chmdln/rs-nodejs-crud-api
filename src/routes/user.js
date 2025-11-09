@@ -82,6 +82,18 @@ export async function handleUserRequest(req, res) {
             }
         });
     }
+    // DELETE user by uuid 
+    else if (idMatch && method === 'DELETE') {
+        try {
+            await db.deleteUser(userId);
+            res.writeHead(204);
+            res.end();
+        } catch (err) {
+            res.writeHead(err.statusCode || 500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ message: err.message || 'Internal Server Error' }));
+        }
+        
+    }
     else {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Not Found', message: 'The requested URL does not exist' }));
