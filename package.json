@@ -19,9 +19,8 @@
   },
   "scripts": {
     "build": "esbuild src/app.js --bundle --platform=node --format=esm --outfile=dist/app.js --external:dotenv --external:fs --external:path --external:url",
-    "start:dev": "cross-env NODE_ENV=dev CLUSTER_MODE=false nodemon src/app.js",
-    "start:prod": "cross-env NODE_ENV=prod CLUSTER_MODE=false npm run build-app && node dist/app.js",
-    "test": "jest --coverage",
+    "start:dev": "cross-env NODE_ENV=dev PORT=4000 nodemon src/app.js",
+    "start:prod": "npm run build && cross-env NODE_ENV=prod PORT=5000 node dist/app.js",
     "lint": "eslint src --ext .js --fix"
   },
   "devDependencies": {

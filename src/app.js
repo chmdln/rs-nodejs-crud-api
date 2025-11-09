@@ -2,10 +2,8 @@ import http from 'node:http';
 import dotenv from 'dotenv';
 import { handleUserRequest } from './routes/user.js';
 
-if (process.env.NODE_ENV !== 'prod') {
-  dotenv.config();
-}
 
+dotenv.config();
 const PORT = process.env.PORT || 4000;
 
 const server = http.createServer((req, res) => {
