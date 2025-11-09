@@ -1,0 +1,36 @@
+{
+  "name": "rs-nodejs-crud-api",
+  "version": "1.0.0",
+  "description": "CRUD API",
+  "homepage": "https://github.com/chmdln/rs-nodejs-crud-api#readme",
+  "bugs": {
+    "url": "https://github.com/chmdln/rs-nodejs-crud-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chmdln/rs-nodejs-crud-api.git"
+  },
+  "license": "MIT",
+  "author": "Tatyana Li",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --platform=node --format=esm --outfile=dist/app.js --external:dotenv --external:fs --external:path --external:url",
+    "start:dev": "cross-env NODE_ENV=dev CLUSTER_MODE=false nodemon src/app.js",
+    "start:prod": "cross-env NODE_ENV=prod CLUSTER_MODE=false npm run build-app && node dist/app.js",
+    "test": "jest --coverage",
+    "lint": "eslint . --ext .js"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "esbuild": "^0.26.0",
+    "nodemon": "^3.1.10"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "uuid": "^13.0.0"
+  }
+}
