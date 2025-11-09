@@ -1,0 +1,47 @@
+import db from '../db.js';
+import { parse } from 'node:url';
+import { validate } from 'uuid';
+import { isValidUserData } from './utils.js'
+
+export async function handleUserRequest(req, res) {
+  const url = parse(req.url, true);
+  const method = req.method;
+  const idMatch = url.pathname.match(/^\/api\/users\/([0-9a-fA-F-]+)$/);
+  const userId = idMatch ? idMatch[1] : null;
+  const pathname = url.pathname.replace(/\/$/, '');
+
+  try {
+    if (Object.keys(url.query).length > 0) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Not Found', message: 'The requested URL does not exist' }));
+        return;
+    }
+    if (idMatch) {
+        if (!validate(userId)) {
+            const err = new Error('Invalid user id');
+            err.statusCode = 400;
+            throw err;
+        }
+    }
+    // GET all users
+    if (pathname === '/api/users' && method === 'GET') {
+        const users = await db.getAllUsers();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(users));
+        return; 
+    }
+    // GET user by uuid
+    else if (idMatch && method === 'GET') {
+        const user = await db.getUserByUuid(idMatch[1]);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(user));
+    } 
+    else {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not Found', message: 'The requested URL does not exist' }));
+    }
+  } catch (err) {
+    res.writeHead(err.statusCode || 500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: err.message || 'Internal Server Error' }));
+  }
+}
