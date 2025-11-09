@@ -36,6 +36,28 @@ export async function handleUserRequest(req, res) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(user));
     } 
+    // Create a new user
+    else if (pathname === '/api/users' && method === 'POST') {
+        let body = '';
+        req.on('data', chunk => (body += chunk));
+        req.on('end', async () => {
+            try {
+                const data = JSON.parse(body);
+                if (!isValidUserData(data)) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Invalid user data' }));
+                    return;
+                }
+
+                const user = await db.createUser(data);
+                res.writeHead(201, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(user));
+            } catch (err) {
+                res.writeHead(err.statusCode || 500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ message: err.message || 'Internal Server Error' }));
+            }
+        });
+    }
     else {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Not Found', message: 'The requested URL does not exist' }));
